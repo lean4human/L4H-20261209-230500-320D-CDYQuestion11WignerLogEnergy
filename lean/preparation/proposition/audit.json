@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Real-valued complex entry laws and atomic distributions are included. Finite second moment also gives finite diagonal first moment and variance.",
+      "clause": "entry-laws",
+      "conclusion": "EntryLaws restricts the universal proposition to the stated Wigner entry laws and supplies the distributions used in all dimensions.",
+      "definitions": "Unit total mass gives probability laws. Integrability of the complex entries and of their squared norms makes the centered unit-variance condition literal.",
+      "dependencies": "The definition uses Mathlib measures, Bochner integrability and integrals of real squared norms and complex entries.",
+      "hypotheses": "The real diagonal measure has finite second moment. The complex upper-entry measure has mean zero and second moment exactly one, with no density requirement.",
+      "nonvacuity": "Centered real and circular complex Gaussian laws of the specified variances satisfy these probability and moment requirements.",
+      "quantifiers": "The outer universal quantifiers range over one real diagonal measure and one complex upper-entry measure, both fixed throughout the dimension sequence.",
+      "scope_and_credit": "The entry assumptions expand the Wigner model introduced by Chafaï, Dadoun and Youssef on page 1 of arXiv:2212.06090v2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At dimension one the strict upper index family is empty and the unique diagonal element is real. The main proposition excludes dimension zero.",
+      "clause": "hermitian-matrix",
+      "conclusion": "The helper theorem asserts IsHermitian for this construction, enabling use of real eigenvalues indexed by Fin n.",
+      "definitions": "UpperIndex uses i < j. The matrix definition dispatches upper entries, the star of the corresponding upper entry below the diagonal, and real diagonal entries.",
+      "dependencies": "The construction uses Matrix.conjTranspose and complex conjugation in Mathlib, together with trichotomy of distinct or equal finite indices.",
+      "hypotheses": "The sampled data have real diagonal and complex upper components, as required for the class of Hermitian Wigner matrices.",
+      "nonvacuity": "Any real diagonal vector and complex strictly upper-triangular array supply a Hermitian sample, including the Gaussian example of the source.",
+      "quantifiers": "For each positive dimension there is one entry for each strictly upper-triangular index and one real entry for each diagonal index.",
+      "scope_and_credit": "This is the matrix type on page 1 of the cited paper, specialized to its Wigner model and retained across Question 1.1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Repeated eigenvalues contribute repeatedly to their Dirac mass. At dimension one the empirical measure reduces to a single atom.",
+      "clause": "empirical-spectrum",
+      "conclusion": "This definition represents the source empirical spectral distribution of M_n divided by the square root of n.",
+      "definitions": "The eigenvalues of the Hermitian sample are divided by Real.sqrt n, and the measure is the sum of their Dirac masses multiplied by the reciprocal of n.",
+      "dependencies": "The helper matrix_isHermitian supplies the Mathlib Hermitian eigenvalues and Measure.dirac constructs the spectral atoms.",
+      "hypotheses": "Hermitian symmetry gives real eigenvalues and algebraic multiplicity is represented by the full finite eigenvalue list. Positive dimension permits both normalizations.",
+      "nonvacuity": "Every Hermitian sample in a positive dimension determines a probability measure by its n eigenvalues with total weight one.",
+      "quantifiers": "For every positive integer dimension the sum uses precisely one term for each index in Fin n and covers all n eigenvalues counted with multiplicity.",
+      "scope_and_credit": "This clause corresponds to the multiset and empirical measure definitions on page 1 and the normalization in Question 1.1 on page 2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty product for strict upper entries at size one is the unit probability law. No joint coupling between distinct dimensions is needed for these marginal expectations.",
+      "clause": "mean-spectrum",
+      "conclusion": "The definition yields the expected empirical spectral measure, which is the input to energy in the source question.",
+      "definitions": "Measure.pi gives each family its independent common law. Measure.prod combines the families, and Measure.bind averages the empirical spectral measure over the samples.",
+      "dependencies": "The eigenvalues of Hermitian matrices can be ordered as continuous functions of the entries. This gives the measurability of the empirical-measure kernel used by Mathlib bind.",
+      "hypotheses": "Each entry law has mass one under EntryLaws. The underlying random-matrix convention uses mutually independent diagonal and strictly upper-triangular samples.",
+      "nonvacuity": "Product Gaussian sampling supplies a concrete family of expected empirical probability measures at every dimension.",
+      "quantifiers": "For each positive dimension the finite product measures use the same two outer-quantified probability laws and independent coordinates within both families.",
+      "scope_and_credit": "Page 1 defines the Wigner sampling model, and page 2 expressly replaces random measures by expected empirical measures before posing Question 1.1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The n=0 Lean index means dimension one and includes the second moment of the real diagonal law. Dimension zero is outside the source question.",
+      "clause": "second-moment",
+      "conclusion": "This is the moment normalization explicitly presupposed by Question 1.1 and imposed on the whole energy sequence.",
+      "definitions": "secondMoment is the nonnegative extended integral of x squared. On a real probability law this equals the ordinary second moment when finite.",
+      "dependencies": "The target uses ENNReal.ofReal and the nonnegative Lebesgue integral in Mathlib, with equality to the finite value one.",
+      "hypotheses": "The premise requires the second moment to equal one for every mean spectral measure, hence supplies finiteness for the energy definition.",
+      "nonvacuity": "The normalized Gaussian unitary ensemble has the required moment one, as explicitly stated on page 3 of the original paper.",
+      "quantifiers": "The universal natural-number quantifier starts at zero and applies to dimension n+1, so the normalization holds in every positive dimension.",
+      "scope_and_credit": "Question 1.1 on page 2 explicitly requires m₂(E μ_n)=1. This condition is used without a finite energy or smoothness assumption.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At coincident points the positive kernel is infinity and the negative kernel is zero. The negative part is integrable under a finite second moment since log⁺|x−y| is bounded by a constant plus x²+y².",
+      "clause": "penalized-energy",
+      "conclusion": "The sum of the logarithmic energy and the half-second-moment penalty is the source functional E₁^(2) at parameter λ=1.",
+      "definitions": "The logarithmic kernel is split into nonnegative positive and negative parts, integrated by lintegral, and subtracted in EReal. The penalty is precisely the second moment divided by two.",
+      "dependencies": "The implementation uses Mathlib Real.log away from the singularity, ENNReal nonnegative integrals and EReal subtraction and addition.",
+      "hypotheses": "The measures entering the sequence are normalized probabilities with second moment one. The semicircle probability has bounded support and finite second moment.",
+      "nonvacuity": "The semicircle law and the normalized GUE expected spectral laws used in the source give finite penalized energy and illustrate the meaningful domain.",
+      "quantifiers": "The general energy is taken over two independent real variables integrated with respect to the same probability measure, and a separate one-variable second-moment integral.",
+      "scope_and_credit": "Page 2 defines E and the penalized energy E_λ^(2), states the extended range, and chooses parameter one for the semicircle question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The density vanishes at and outside the two endpoints. The square root is applied to the nonnegative maximum with zero.",
+      "clause": "semicircle-law",
+      "conclusion": "This measure is the argument of the same penalizedEnergy functional on the right-hand side of the convergence clause.",
+      "definitions": "Measure.withDensity volume uses the square root of the positive part of 4 minus x squared, divided by 2π, with ENNReal.ofReal for the density.",
+      "dependencies": "The definition uses Lebesgue volume on the real line and Mathlib withDensity, Real.sqrt and Real.pi.",
+      "hypotheses": "The density has total mass one, second moment one and support in the real interval from minus two to two.",
+      "nonvacuity": "The specified semicircle density is a genuine compactly supported probability law with finite energy, as used in the source variational characterization.",
+      "quantifiers": "The fixed limiting measure is defined on the entire real line independently of the quantified entry laws and dimension.",
+      "scope_and_credit": "The exact limiting law is specified on page 1 and the energy minimizer is identified on page 2 of the cited paper.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n=0 this compares dimension two to dimension one. Equality and extended-real positive infinity are permitted by the non-strict ordering.",
+      "clause": "monotonicity",
+      "conclusion": "The first conjunct asserts energy (n+1) ≤ energy n for every n, giving nonincrease in the direction of growing matrix size as in the downward arrow.",
+      "definitions": "The local energy function applies penalizedEnergy to the mean spectral measure of dimension n+1, so consecutive Lean indices correspond to consecutive positive dimensions.",
+      "dependencies": "The statement uses the linear order on EReal and ordinary natural-number indexing, with no additional analytic hypotheses.",
+      "hypotheses": "The entry law and the all-dimensions second-moment normalization are precisely the two antecedents of the target proposition.",
+      "nonvacuity": "The normalized GUE example is an admissible case with the strict decrease described by Theorem 1.1 in the paper.",
+      "quantifiers": "For every pair of entry laws satisfying EntryLaws and the moment premise, every Lean natural index n compares the next energy with the current one.",
+      "scope_and_credit": "The downward arrow in Question 1.1 on page 2 contains this finite-step monotonicity condition. The paper answers the GUE case in Theorem 1.1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Starting the natural sequence at dimension one does not alter its limit. The formulation includes the extended-energy boundary cases allowed by the paper.",
+      "clause": "convergence",
+      "conclusion": "The target preserves the full convergence clause to the penalized semicircle energy, completing both conditions encoded by the original downward arrow.",
+      "definitions": "Tendsto atTop to nhds is convergence in the topology of EReal to the value of the same energy functional evaluated at the semicircle law.",
+      "dependencies": "The formal statement relies on Mathlib filters atTop and nhds and on the EReal topology, together with the defined spectral and energy functions.",
+      "hypotheses": "It follows the same entry-law and all-dimensions moment hypotheses and is conjoined with the adjacent nonincrease requirement.",
+      "nonvacuity": "The explicit normalized GUE formula of Theorem 1.1 has the semicircle energy as its limit and supplies the source special case.",
+      "quantifiers": "The limit clause is inside the same universal quantifiers over the two entry laws, and quantifies passage of the natural-number dimension index to infinity.",
+      "scope_and_credit": "This is the second independent mathematical requirement contained in Question 1.1. The covariance result for Question 1.3 concerns a different model and limiting law.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "7b97f167f40fd51ab59045fbacec2361f8fa433d35a2c0d19f362d0a010a9e14",
+  "repository": "lean4human/L4H-20261209-230500-320D-CDYQuestion11WignerLogEnergy",
+  "reviewer_operation": "site-review-LdpTycfY-30AiQeHgNVVXqPol285r12d6ka98V4sq8g",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen manuscript statement and hypotheses reproduce the relevant definitions on pp. 1–2 and expand every clause of Question 1.1. The source Wigner assumptions, eigenvalue multiplicities and normalization, expectation, second-moment constraint, logarithmic singularity, quadratic penalty, semicircle law, consecutive nonincrease and convergence are each represented by the anchored Lean fragments and reviewed individually. The fixed laws implement the usual Wigner sequence convention. The optional uniform bound and conditioning discussed after the question are variants. The GUE case in Theorem 1.1 is a source-proven special case and the original version leaves the general question posed. The submitted proposition preserves the positive direction of the question for subsequent proof or disproof.",
+  "source_digest": "165b5393eafc93cea19caefe7f5fab521961a4f8614a834f2f9e29a016bcfb20",
+  "target_id": "proposition"
+}

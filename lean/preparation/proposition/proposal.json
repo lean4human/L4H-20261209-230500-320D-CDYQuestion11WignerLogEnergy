@@ -1,0 +1,125 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Use one fixed probability law on $\\mathbb C$ for the strictly upper-triangular entries, with mean zero and second moment $\\mathbb E|\\xi|^2=1$. Use one fixed real diagonal law with finite second moment.",
+      "id": "entry-laws",
+      "lean_fragment": "def CDYWignerLogEnergy.EntryLaws (diag : Measure ℝ) (upper : Measure ℂ) : Prop :=\n  diag Set.univ = 1 ∧ Integrable (fun x : ℝ => x ^ 2) diag ∧\n    upper Set.univ = 1 ∧ Integrable (fun z : ℂ => z) upper ∧\n    Integrable (fun z : ℂ => ‖z‖ ^ 2) upper ∧\n    (∫ z : ℂ, z ∂upper) = 0 ∧ (∫ z : ℂ, ‖z‖ ^ 2 ∂upper) = 1\n\n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The strictly lower-triangular entries are the complex conjugates of the corresponding strictly upper-triangular entries.",
+      "id": "hermitian-matrix",
+      "lean_fragment": "abbrev CDYWignerLogEnergy.UpperIndex (n : ℕ) :=\n  {ij : Fin n × Fin n // ij.1 < ij.2}\n\n/-- Complete the sampled entries to a Hermitian matrix. -/\nnoncomputable def CDYWignerLogEnergy.matrix {n : ℕ}\n    (diag : Fin n → ℝ) (upper : CDYWignerLogEnergy.UpperIndex n → ℂ) :\n    Matrix (Fin n) (Fin n) ℂ :=\n  fun i j =>\n    if hij : i < j then upper ⟨(i, j), hij⟩\n    else if hji : j < i then star (upper ⟨(j, i), hji⟩)\n    else (diag i : ℂ)\n\ntheorem CDYWignerLogEnergy.matrix_isHermitian {n : ℕ}\n    (diag : Fin n → ℝ) (upper : CDYWignerLogEnergy.UpperIndex n → ℂ) :\n    (CDYWignerLogEnergy.matrix diag upper).IsHermitian := by\n  change (CDYWignerLogEnergy.matrix diag upper)ᴴ = CDYWignerLogEnergy.matrix diag upper\n  apply Matrix.ext\n  intro i j\n  rcases lt_trichotomy i j with hij | rfl | hji\n  · simp [Matrix.conjTranspose_apply, CDYWignerLogEnergy.matrix, hij, not_lt_of_gt hij]\n  · simp [Matrix.conjTranspose_apply, CDYWignerLogEnergy.matrix, Complex.star_def]\n  · simp [Matrix.conjTranspose_apply, CDYWignerLogEnergy.matrix, hji, not_lt_of_gt hji]\n\n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each $n\\ge 1$, let $M_n$ be a Hermitian Wigner matrix with the entry laws specified below. If $\\lambda_1,\\ldots,\\lambda_n$ are the eigenvalues of $M_n/\\sqrt n$, counted with algebraic multiplicity, write $\\mu_n=\\frac1n\\sum_{i=1}^n\\delta_{\\lambda_i}$ and $\\bar\\mu_n=\\mathbb E[\\mu_n]$.",
+      "id": "empirical-spectrum",
+      "lean_fragment": "noncomputable def CDYWignerLogEnergy.empiricalSpectralMeasure (n : ℕ)\n    (diag : Fin n → ℝ) (upper : CDYWignerLogEnergy.UpperIndex n → ℂ) : Measure ℝ :=\n  (n : ℝ≥0∞)⁻¹ • ∑ i : Fin n, Measure.dirac\n    ((CDYWignerLogEnergy.matrix_isHermitian diag upper).eigenvalues i / Real.sqrt (n : ℝ))\n\n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At each dimension the strictly upper-triangular entries and the diagonal entries are all independent, with the entries in each group having the common law specified for that group.",
+      "id": "mean-spectrum",
+      "lean_fragment": "noncomputable def CDYWignerLogEnergy.meanSpectralMeasure (n : ℕ)\n    (diag : Measure ℝ) (upper : Measure ℂ) : Measure ℝ :=\n  ((Measure.pi (fun _ : Fin n => diag)).prod\n    (Measure.pi (fun _ : CDYWignerLogEnergy.UpperIndex n => upper))).bind\n    (fun sample => CDYWignerLogEnergy.empiricalSpectralMeasure n sample.1 sample.2)\n\n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Assume $\\int_{\\mathbb R}x^2\\,d\\bar\\mu_n(x)=1$ for every $n\\ge 1$.",
+      "id": "second-moment",
+      "lean_fragment": "    (∀ n : ℕ, CDYWignerLogEnergy.secondMoment\n      (CDYWignerLogEnergy.meanSpectralMeasure (n + 1) diag upper) = 1) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a probability measure $\\nu$ on $\\mathbb R$ with finite second moment, define\n$$\n\\mathcal E^{(2)}_1(\\nu)\n=\\iint_{\\mathbb R^2}\\log\\frac{1}{|x-y|}\\,d\\nu(x)\\,d\\nu(y)\n+\\frac12\\int_{\\mathbb R}x^2\\,d\\nu(x).\n$$\nThe kernel is $+\\infty$ on the diagonal and the energy takes values in $(-\\infty,+\\infty]$.",
+      "id": "penalized-energy",
+      "lean_fragment": "noncomputable def CDYWignerLogEnergy.secondMoment (μ : Measure ℝ) : ℝ≥0∞ :=\n  ∫⁻ x, ENNReal.ofReal (x ^ 2) ∂μ\n\nnoncomputable def CDYWignerLogEnergy.logPositiveKernel (x y : ℝ) : ℝ≥0∞ :=\n  if x = y then ∞ else ENNReal.ofReal (max (Real.log (1 / |x - y|)) 0)\n\nnoncomputable def CDYWignerLogEnergy.logNegativeKernel (x y : ℝ) : ℝ≥0∞ :=\n  if x = y then 0 else ENNReal.ofReal (max (-Real.log (1 / |x - y|)) 0)\n\nnoncomputable def CDYWignerLogEnergy.logarithmicEnergy (μ : Measure ℝ) : EReal :=\n  (∫⁻ x, ∫⁻ y, CDYWignerLogEnergy.logPositiveKernel x y ∂μ ∂μ : EReal) -\n    (∫⁻ x, ∫⁻ y, CDYWignerLogEnergy.logNegativeKernel x y ∂μ ∂μ : EReal)\n\nnoncomputable def CDYWignerLogEnergy.penalizedEnergy (μ : Measure ℝ) : EReal :=\n  CDYWignerLogEnergy.logarithmicEnergy μ +\n    ENNReal.toEReal (CDYWignerLogEnergy.secondMoment μ / 2)\n\n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $\\mu_{\\mathrm{sc}}$ be the semicircle law with density $\\frac1{2\\pi}\\sqrt{\\max(4-x^2,0)}$ on $\\mathbb R$.",
+      "id": "semicircle-law",
+      "lean_fragment": "noncomputable def CDYWignerLogEnergy.semicircle : Measure ℝ :=\n  Measure.withDensity volume\n    (fun x : ℝ => ENNReal.ofReal (Real.sqrt (max (4 - x ^ 2) 0) / (2 * Real.pi)))\n\n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every such pair of entry laws, is it true that\n$$\n\\mathcal E^{(2)}_1(\\bar\\mu_{n+1})\\le \\mathcal E^{(2)}_1(\\bar\\mu_n)\n\\quad\\text{for every }n\\ge 1,\n\\qquad\n\\lim_{n\\to\\infty}\\mathcal E^{(2)}_1(\\bar\\mu_n)\n=\\mathcal E^{(2)}_1(\\mu_{\\mathrm{sc}})?\n$$",
+      "id": "monotonicity",
+      "lean_fragment": "    let energy := fun n : ℕ => CDYWignerLogEnergy.penalizedEnergy\n      (CDYWignerLogEnergy.meanSpectralMeasure (n + 1) diag upper)\n    (∀ n : ℕ, energy (n + 1) ≤ energy n) ∧\n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every such pair of entry laws, is it true that\n$$\n\\mathcal E^{(2)}_1(\\bar\\mu_{n+1})\\le \\mathcal E^{(2)}_1(\\bar\\mu_n)\n\\quad\\text{for every }n\\ge 1,\n\\qquad\n\\lim_{n\\to\\infty}\\mathcal E^{(2)}_1(\\bar\\mu_n)\n=\\mathcal E^{(2)}_1(\\mu_{\\mathrm{sc}})?\n$$",
+      "id": "convergence",
+      "lean_fragment": "Tendsto energy atTop (nhds (CDYWignerLogEnergy.penalizedEnergy CDYWignerLogEnergy.semicircle))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-84033b7380f70546030c55fa9283ac550c4ad519",
+  "reading": {
+    "en": {
+      "contribution": "The target states the full Question 1.1 for fixed admissible Hermitian Wigner entry laws, including consecutive nonincrease and convergence to the same penalized energy of the semicircle law. Its formulation retains atomic laws and the extended positive infinite energy convention.",
+      "credit": "Djalil Chafaï, Benjamin Dadoun and Pierre Youssef posed Question 1.1 in arXiv:2212.06090v2, Section 1, page 2. Their Theorem 1.1 on page 3 answers the normalized GUE case. Section 6.1 presents numerical evidence. The archive reports later Wigner refutations by Assiotis, but provides no fixed statement aligned to this target.",
+      "motivation": "The authors ask whether the mean spectral measures in the Wigner semicircle theorem exhibit an entropy-like monotonicity in matrix dimension. Their chosen functional is logarithmic energy penalized by the conserved second moment.",
+      "statement": "For each $n\\ge 1$, let $M_n$ be a Hermitian Wigner matrix with the entry laws specified below. If $\\lambda_1,\\ldots,\\lambda_n$ are the eigenvalues of $M_n/\\sqrt n$, counted with algebraic multiplicity, write $\\mu_n=\\frac1n\\sum_{i=1}^n\\delta_{\\lambda_i}$ and $\\bar\\mu_n=\\mathbb E[\\mu_n]$.\n\nFor a probability measure $\\nu$ on $\\mathbb R$ with finite second moment, define\n$$\n\\mathcal E^{(2)}_1(\\nu)\n=\\iint_{\\mathbb R^2}\\log\\frac{1}{|x-y|}\\,d\\nu(x)\\,d\\nu(y)\n+\\frac12\\int_{\\mathbb R}x^2\\,d\\nu(x).\n$$\nThe kernel is $+\\infty$ on the diagonal and the energy takes values in $(-\\infty,+\\infty]$. Let $\\mu_{\\mathrm{sc}}$ be the semicircle law with density $\\frac1{2\\pi}\\sqrt{\\max(4-x^2,0)}$ on $\\mathbb R$.\n\nFor every such pair of entry laws, is it true that\n$$\n\\mathcal E^{(2)}_1(\\bar\\mu_{n+1})\\le \\mathcal E^{(2)}_1(\\bar\\mu_n)\n\\quad\\text{for every }n\\ge 1,\n\\qquad\n\\lim_{n\\to\\infty}\\mathcal E^{(2)}_1(\\bar\\mu_n)\n=\\mathcal E^{(2)}_1(\\mu_{\\mathrm{sc}})?\n$$",
+      "title": "Logarithmic energy monotonicity for Wigner matrices (Chafaï–Dadoun–Youssef, Question 1.1)"
+    },
+    "zh": {
+      "contribution": "形式化目标保留问题 1.1 的完整全称命题，给定固定的两组 Hermitian Wigner 元素分布，要求每个相邻正维数的带惩罚能量非增，并收敛至半圆律的同一能量，允许离散分布与正无穷能量。",
+      "credit": "Djalil Chafaï、Benjamin Dadoun 与 Pierre Youssef 在 arXiv:2212.06090v2 第 1 节第 2 页提出问题 1.1，其第 3 页定理 1.1 解答标准化 GUE 特例，第 6.1 节给出其他模型的数值证据。同篇档案记载 Assiotis 后续 Wigner 否证的文献线索，所供材料尚缺与本目标对应的固定声明。",
+      "motivation": "作者受熵单调性与变分刻画启发，询问 Wigner 半圆律定理中的平均经验谱测度是否随矩阵维数呈现对数能量单调性，并采用二阶矩惩罚的能量泛函。",
+      "statement": "对每个 $n\\ge 1$，令 $M_n$ 为满足下述元素分布条件的 Hermitian Wigner 矩阵。将 $M_n/\\sqrt n$ 的特征值按代数重数记为 $\\lambda_1,\\ldots,\\lambda_n$，令 $\\mu_n=\\frac1n\\sum_{i=1}^n\\delta_{\\lambda_i}$，并记 $\\bar\\mu_n=\\mathbb E[\\mu_n]$。\n\n对 $\\mathbb R$ 上二阶矩有限的概率测度 $\\nu$，定义\n$$\n\\mathcal E^{(2)}_1(\\nu)\n=\\iint_{\\mathbb R^2}\\log\\frac{1}{|x-y|}\\,d\\nu(x)\\,d\\nu(y)\n+\\frac12\\int_{\\mathbb R}x^2\\,d\\nu(x).\n$$\n积分核在对角线上取 $+\\infty$，能量在 $(-\\infty,+\\infty]$ 中取值。令 $\\mu_{\\mathrm{sc}}$ 为 $\\mathbb R$ 上密度为 $\\frac1{2\\pi}\\sqrt{\\max(4-x^2,0)}$ 的半圆律。\n\n对每一组满足条件的元素分布，以下结论是否成立？\n$$\n\\mathcal E^{(2)}_1(\\bar\\mu_{n+1})\\le \\mathcal E^{(2)}_1(\\bar\\mu_n)\n\\quad\\text{对每个 }n\\ge 1,\n\\qquad\n\\lim_{n\\to\\infty}\\mathcal E^{(2)}_1(\\bar\\mu_n)\n=\\mathcal E^{(2)}_1(\\mu_{\\mathrm{sc}})?\n$$",
+      "title": "Wigner 矩阵的对数能量单调性（Chafaï、Dadoun 与 Youssef 问题 1.1）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-230500-320D-CDYQuestion11WignerLogEnergy",
+  "review_scope": {
+    "boundary_cases": "Size one is included, size zero is excluded, and repeated eigenvalues contribute their multiplicities. Atomic mean measures may have positive infinite energy. The kernel is infinite on the diagonal, the negative part is finite given the moment hypothesis, and the semicircle density vanishes outside its support.",
+    "correspondence": {
+      "conclusion": "For every such pair the positive-dimension sequence is nonincreasing at each adjacent pair and tends to the penalized energy of the semicircle law, precisely expanding the source downward arrow.",
+      "correspondence": "The Lean index n represents dimension n+1. Product measures implement the finite sampling law, bind forms the expected empirical measure, and both conjuncts use the same extended-real-valued penalized energy and the moment premise.",
+      "definitions": "The model and empirical spectrum follow p. 1. The energy, finite-second-moment domain and quadratic penalty follow p. 2. The Lean definitions express the mean measure through product sampling, the log singularity through extended nonnegative integrals, and the semicircle through its exact density.",
+      "hypotheses": "The universal entry laws are a real diagonal probability measure with finite second moment and a centered unit-second-moment complex upper-entry probability measure. The standard Wigner convention uses independent samples from these fixed laws in each dimension and the normalized mean spectral second moment must equal one.",
+      "reviewer": "site-review-LdpTycfY-30AiQeHgNVVXqPol285r12d6ka98V4sq8g",
+      "scope": "Original unrestricted Question 1.1, arXiv:2212.06090v2. The optional uniform energy bound and unspecified conditional simulation variant are discussed after the question. Theorem 1.1 treats normalized GUE, while Questions 1.2 and 1.3 use different ensembles.",
+      "source_statement": "Question 1.1 on p. 2 asks, for a random Wigner matrix with normalized expected spectral second moment, whether the penalized logarithmic energy of its mean empirical spectral measure decreases to the semicircle value."
+    },
+    "dependencies": "Target.lean imports only Mathlib. Its definitions use Hermitian eigenvalues, finite product probability measures, Measure.bind, nonnegative integrals, extended-real arithmetic, and filter convergence. Formal elaboration and verification are reserved for the server.",
+    "domains": "Real probability measures for spectral laws and diagonal entries, complex probability measures for upper entries, natural-number indices for every positive matrix dimension, and EReal for the energy with finite negative part.",
+    "nonvacuity": "The source explicitly supplies the normalized Gaussian unitary ensemble, whose mean spectral measures have second moment one for every dimension. Its independent Gaussian entry laws witness the nonempty admissible domain.",
+    "preparer": "site-publication-84033b7380f70546030c55fa9283ac550c4ad519",
+    "reviewer": "site-review-LdpTycfY-30AiQeHgNVVXqPol285r12d6ka98V4sq8g",
+    "source_sha256": "165b5393eafc93cea19caefe7f5fab521961a4f8614a834f2f9e29a016bcfb20",
+    "target_digest": "137e870da744da0dcf7468f461c45f942ee6f610dcfb69d76866aebccc3bf685"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Djalil Chafaï",
+      "Benjamin Dadoun",
+      "Pierre Youssef"
+    ],
+    "locator": "arXiv:2212.06090v2, §1, Question 1.1, printed and PDF p. 2. See p. 1 for Wigner matrices, the empirical spectral distribution, and the semicircle density.",
+    "path": "README.md",
+    "prior_credit": "Chafaï, Dadoun, and Youssef posed Question 1.1 and answered it for the normalized Gaussian unitary ensemble in Theorem 1.1. Section 6.1 reports numerical evidence for other Wigner models.",
+    "revision": "84033b7380f70546030c55fa9283ac550c4ad519",
+    "sha256": "165b5393eafc93cea19caefe7f5fab521961a4f8614a834f2f9e29a016bcfb20"
+  },
+  "source_digest": "165b5393eafc93cea19caefe7f5fab521961a4f8614a834f2f9e29a016bcfb20",
+  "sources": {
+    "README.md": {
+      "sha256": "165b5393eafc93cea19caefe7f5fab521961a4f8614a834f2f9e29a016bcfb20"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen MeasureTheory Filter\nopen scoped BigOperators ENNReal Matrix Topology\n\n/-- Entries strictly above the diagonal. -/\nabbrev CDYWignerLogEnergy.UpperIndex (n : ℕ) :=\n  {ij : Fin n × Fin n // ij.1 < ij.2}\n\n/-- Complete the sampled entries to a Hermitian matrix. -/\nnoncomputable def CDYWignerLogEnergy.matrix {n : ℕ}\n    (diag : Fin n → ℝ) (upper : CDYWignerLogEnergy.UpperIndex n → ℂ) :\n    Matrix (Fin n) (Fin n) ℂ :=\n  fun i j =>\n    if hij : i < j then upper ⟨(i, j), hij⟩\n    else if hji : j < i then star (upper ⟨(j, i), hji⟩)\n    else (diag i : ℂ)\n\ntheorem CDYWignerLogEnergy.matrix_isHermitian {n : ℕ}\n    (diag : Fin n → ℝ) (upper : CDYWignerLogEnergy.UpperIndex n → ℂ) :\n    (CDYWignerLogEnergy.matrix diag upper).IsHermitian := by\n  change (CDYWignerLogEnergy.matrix diag upper)ᴴ = CDYWignerLogEnergy.matrix diag upper\n  apply Matrix.ext\n  intro i j\n  rcases lt_trichotomy i j with hij | rfl | hji\n  · simp [Matrix.conjTranspose_apply, CDYWignerLogEnergy.matrix, hij, not_lt_of_gt hij]\n  · simp [Matrix.conjTranspose_apply, CDYWignerLogEnergy.matrix, Complex.star_def]\n  · simp [Matrix.conjTranspose_apply, CDYWignerLogEnergy.matrix, hji, not_lt_of_gt hji]\n\n/-- Fixed real diagonal law and centered complex off-diagonal law. -/\ndef CDYWignerLogEnergy.EntryLaws (diag : Measure ℝ) (upper : Measure ℂ) : Prop :=\n  diag Set.univ = 1 ∧ Integrable (fun x : ℝ => x ^ 2) diag ∧\n    upper Set.univ = 1 ∧ Integrable (fun z : ℂ => z) upper ∧\n    Integrable (fun z : ℂ => ‖z‖ ^ 2) upper ∧\n    (∫ z : ℂ, z ∂upper) = 0 ∧ (∫ z : ℂ, ‖z‖ ^ 2 ∂upper) = 1\n\n/-- The uniform measure on the eigenvalues of the matrix divided by √n. -/\nnoncomputable def CDYWignerLogEnergy.empiricalSpectralMeasure (n : ℕ)\n    (diag : Fin n → ℝ) (upper : CDYWignerLogEnergy.UpperIndex n → ℂ) : Measure ℝ :=\n  (n : ℝ≥0∞)⁻¹ • ∑ i : Fin n, Measure.dirac\n    ((CDYWignerLogEnergy.matrix_isHermitian diag upper).eigenvalues i / Real.sqrt (n : ℝ))\n\n/-- Average the empirical spectral measure over the two independent families of entries. -/\nnoncomputable def CDYWignerLogEnergy.meanSpectralMeasure (n : ℕ)\n    (diag : Measure ℝ) (upper : Measure ℂ) : Measure ℝ :=\n  ((Measure.pi (fun _ : Fin n => diag)).prod\n    (Measure.pi (fun _ : CDYWignerLogEnergy.UpperIndex n => upper))).bind\n    (fun sample => CDYWignerLogEnergy.empiricalSpectralMeasure n sample.1 sample.2)\n\nnoncomputable def CDYWignerLogEnergy.secondMoment (μ : Measure ℝ) : ℝ≥0∞ :=\n  ∫⁻ x, ENNReal.ofReal (x ^ 2) ∂μ\n\nnoncomputable def CDYWignerLogEnergy.logPositiveKernel (x y : ℝ) : ℝ≥0∞ :=\n  if x = y then ∞ else ENNReal.ofReal (max (Real.log (1 / |x - y|)) 0)\n\nnoncomputable def CDYWignerLogEnergy.logNegativeKernel (x y : ℝ) : ℝ≥0∞ :=\n  if x = y then 0 else ENNReal.ofReal (max (-Real.log (1 / |x - y|)) 0)\n\nnoncomputable def CDYWignerLogEnergy.logarithmicEnergy (μ : Measure ℝ) : EReal :=\n  (∫⁻ x, ∫⁻ y, CDYWignerLogEnergy.logPositiveKernel x y ∂μ ∂μ : EReal) -\n    (∫⁻ x, ∫⁻ y, CDYWignerLogEnergy.logNegativeKernel x y ∂μ ∂μ : EReal)\n\nnoncomputable def CDYWignerLogEnergy.penalizedEnergy (μ : Measure ℝ) : EReal :=\n  CDYWignerLogEnergy.logarithmicEnergy μ +\n    ENNReal.toEReal (CDYWignerLogEnergy.secondMoment μ / 2)\n\nnoncomputable def CDYWignerLogEnergy.semicircle : Measure ℝ :=\n  Measure.withDensity volume\n    (fun x : ℝ => ENNReal.ofReal (Real.sqrt (max (4 - x ^ 2) 0) / (2 * Real.pi)))\n\n/-- Chafaï–Dadoun–Youssef, Question 1.1 with the source's second moment normalization. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (diag : Measure ℝ) (upper : Measure ℂ),\n    CDYWignerLogEnergy.EntryLaws diag upper →\n    (∀ n : ℕ, CDYWignerLogEnergy.secondMoment\n      (CDYWignerLogEnergy.meanSpectralMeasure (n + 1) diag upper) = 1) →\n    let energy := fun n : ℕ => CDYWignerLogEnergy.penalizedEnergy\n      (CDYWignerLogEnergy.meanSpectralMeasure (n + 1) diag upper)\n    (∀ n : ℕ, energy (n + 1) ≤ energy n) ∧\n      Tendsto energy atTop (nhds (CDYWignerLogEnergy.penalizedEnergy CDYWignerLogEnergy.semicircle))\n",
+    "state": "preparing",
+    "target_digest": "137e870da744da0dcf7468f461c45f942ee6f610dcfb69d76866aebccc3bf685"
+  },
+  "target_id": "proposition"
+}
