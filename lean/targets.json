@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-230500-320D-CDYQuestion11WignerLogEnergy",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For each $n\\ge 1$, let $M_n$ be a Hermitian Wigner matrix with the entry laws specified below. If $\\lambda_1,\\ldots,\\lambda_n$ are the eigenvalues of $M_n/\\sqrt n$, counted with algebraic multiplicity, write $\\mu_n=\\frac1n\\sum_{i=1}^n\\delta_{\\lambda_i}$ and $\\bar\\mu_n=\\mathbb E[\\mu_n]$.\n\nFor a probability measure $\\nu$ on $\\mathbb R$ with finite second moment, define\n$$\n\\mathcal E^{(2)}_1(\\nu)\n=\\iint_{\\mathbb R^2}\\log\\frac{1}{|x-y|}\\,d\\nu(x)\\,d\\nu(y)\n+\\frac12\\int_{\\mathbb R}x^2\\,d\\nu(x).\n$$\nThe kernel is $+\\infty$ on the diagonal and the energy takes values in $(-\\infty,+\\infty]$. Let $\\mu_{\\mathrm{sc}}$ be the semicircle law with density $\\frac1{2\\pi}\\sqrt{\\max(4-x^2,0)}$ on $\\mathbb R$.\n\nFor every such pair of entry laws, is it true that\n$$\n\\mathcal E^{(2)}_1(\\bar\\mu_{n+1})\\le \\mathcal E^{(2)}_1(\\bar\\mu_n)\n\\quad\\text{for every }n\\ge 1,\n\\qquad\n\\lim_{n\\to\\infty}\\mathcal E^{(2)}_1(\\bar\\mu_n)\n=\\mathcal E^{(2)}_1(\\mu_{\\mathrm{sc}})?\n$$",
+          "title": "Logarithmic energy monotonicity for Wigner matrices (Chafaï–Dadoun–Youssef, Question 1.1)",
+          "value": "The question asks whether the penalized logarithmic energy of the mean spectral measure is nonincreasing at every step in matrix dimension and tends to the semicircle law's energy."
+        },
+        "zh": {
+          "statement": "对每个 $n\\ge 1$，令 $M_n$ 为满足下述元素分布条件的 Hermitian Wigner 矩阵。将 $M_n/\\sqrt n$ 的特征值按代数重数记为 $\\lambda_1,\\ldots,\\lambda_n$，令 $\\mu_n=\\frac1n\\sum_{i=1}^n\\delta_{\\lambda_i}$，并记 $\\bar\\mu_n=\\mathbb E[\\mu_n]$。\n\n对 $\\mathbb R$ 上二阶矩有限的概率测度 $\\nu$，定义\n$$\n\\mathcal E^{(2)}_1(\\nu)\n=\\iint_{\\mathbb R^2}\\log\\frac{1}{|x-y|}\\,d\\nu(x)\\,d\\nu(y)\n+\\frac12\\int_{\\mathbb R}x^2\\,d\\nu(x).\n$$\n积分核在对角线上取 $+\\infty$，能量在 $(-\\infty,+\\infty]$ 中取值。令 $\\mu_{\\mathrm{sc}}$ 为 $\\mathbb R$ 上密度为 $\\frac1{2\\pi}\\sqrt{\\max(4-x^2,0)}$ 的半圆律。\n\n对每一组满足条件的元素分布，以下结论是否成立？\n$$\n\\mathcal E^{(2)}_1(\\bar\\mu_{n+1})\\le \\mathcal E^{(2)}_1(\\bar\\mu_n)\n\\quad\\text{对每个 }n\\ge 1,\n\\qquad\n\\lim_{n\\to\\infty}\\mathcal E^{(2)}_1(\\bar\\mu_n)\n=\\mathcal E^{(2)}_1(\\mu_{\\mathrm{sc}})?\n$$",
+          "title": "Wigner 矩阵的对数能量单调性（Chafaï、Dadoun 与 Youssef 问题 1.1）",
+          "value": "本题询问平均谱测度的带惩罚对数能量是否在每次增大矩阵维数时都非增，并趋向半圆律的能量。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Djalil Chafaï",
+          "Benjamin Dadoun",
+          "Pierre Youssef"
+        ],
+        "locator": "arXiv:2212.06090v2, §1, Question 1.1, printed and PDF p. 2. See p. 1 for Wigner matrices, the empirical spectral distribution, and the semicircle density.",
+        "path": "README.md",
+        "prior_credit": "Chafaï, Dadoun, and Youssef posed Question 1.1 and answered it for the normalized Gaussian unitary ensemble in Theorem 1.1. Section 6.1 reports numerical evidence for other Wigner models.",
+        "revision": "84033b7380f70546030c55fa9283ac550c4ad519",
+        "sha256": "165b5393eafc93cea19caefe7f5fab521961a4f8614a834f2f9e29a016bcfb20"
+      },
+      "state": "preparing",
+      "target_digest": "137e870da744da0dcf7468f461c45f942ee6f610dcfb69d76866aebccc3bf685"
+    }
+  }
 }
