@@ -24,6 +24,30 @@
           "value": "本题询问平均谱测度的带惩罚对数能量是否在每次增大矩阵维数时都非增，并趋向半圆律的能量。"
         }
       },
+      "review": {
+        "boundary_cases": "Size one is included, size zero is excluded, and repeated eigenvalues contribute their multiplicities. Atomic mean measures may have positive infinite energy. The kernel is infinite on the diagonal, the negative part is finite given the moment hypothesis, and the semicircle density vanishes outside its support.",
+        "correspondence": {
+          "conclusion": "For every such pair the positive-dimension sequence is nonincreasing at each adjacent pair and tends to the penalized energy of the semicircle law, precisely expanding the source downward arrow.",
+          "correspondence": "The Lean index n represents dimension n+1. Product measures implement the finite sampling law, bind forms the expected empirical measure, and both conjuncts use the same extended-real-valued penalized energy and the moment premise.",
+          "definitions": "The model and empirical spectrum follow p. 1. The energy, finite-second-moment domain and quadratic penalty follow p. 2. The Lean definitions express the mean measure through product sampling, the log singularity through extended nonnegative integrals, and the semicircle through its exact density.",
+          "hypotheses": "The universal entry laws are a real diagonal probability measure with finite second moment and a centered unit-second-moment complex upper-entry probability measure. The standard Wigner convention uses independent samples from these fixed laws in each dimension and the normalized mean spectral second moment must equal one.",
+          "reviewer": "site-review-LdpTycfY-30AiQeHgNVVXqPol285r12d6ka98V4sq8g",
+          "scope": "Original unrestricted Question 1.1, arXiv:2212.06090v2. The optional uniform energy bound and unspecified conditional simulation variant are discussed after the question. Theorem 1.1 treats normalized GUE, while Questions 1.2 and 1.3 use different ensembles.",
+          "source_statement": "Question 1.1 on p. 2 asks, for a random Wigner matrix with normalized expected spectral second moment, whether the penalized logarithmic energy of its mean empirical spectral measure decreases to the semicircle value."
+        },
+        "dependencies": "Target.lean imports only Mathlib. Its definitions use Hermitian eigenvalues, finite product probability measures, Measure.bind, nonnegative integrals, extended-real arithmetic, and filter convergence. Formal elaboration and verification are reserved for the server.",
+        "domains": "Real probability measures for spectral laws and diagonal entries, complex probability measures for upper entries, natural-number indices for every positive matrix dimension, and EReal for the energy with finite negative part.",
+        "evidence": {
+          "audit_sha256": "a4e6d405385e26ed2a98f69e941dc02427dce824f99f0d6fe6d625d3bf7b6259",
+          "owner_pull_request": 1,
+          "proposal_sha256": "7b97f167f40fd51ab59045fbacec2361f8fa433d35a2c0d19f362d0a010a9e14"
+        },
+        "nonvacuity": "The source explicitly supplies the normalized Gaussian unitary ensemble, whose mean spectral measures have second moment one for every dimension. Its independent Gaussian entry laws witness the nonempty admissible domain.",
+        "preparer": "site-publication-84033b7380f70546030c55fa9283ac550c4ad519",
+        "reviewer": "site-review-LdpTycfY-30AiQeHgNVVXqPol285r12d6ka98V4sq8g",
+        "source_sha256": "165b5393eafc93cea19caefe7f5fab521961a4f8614a834f2f9e29a016bcfb20",
+        "target_digest": "137e870da744da0dcf7468f461c45f942ee6f610dcfb69d76866aebccc3bf685"
+      },
       "source": {
         "authors": [
           "Djalil Chafaï",
@@ -36,7 +60,7 @@
         "revision": "84033b7380f70546030c55fa9283ac550c4ad519",
         "sha256": "165b5393eafc93cea19caefe7f5fab521961a4f8614a834f2f9e29a016bcfb20"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "137e870da744da0dcf7468f461c45f942ee6f610dcfb69d76866aebccc3bf685"
     }
   }
